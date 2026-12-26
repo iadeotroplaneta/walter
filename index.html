@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>App de Walter</title>
+<meta name="claude:search" content="App de rodaje para el móvil. Calendario semanal con los vídeos de cada día y su estado, vídeos divididos en tomas con guion y portal, grabación de voz con el guion en grande y cámara con cuenta atrás que reproduce la voz mientras se graba. Lee y guarda en Google Drive. Fondo negro con verde y morado. Teleprompter, playback, doblaje, plan de rodaje.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' blob: https://script.google.com https://script.googleusercontent.com; worker-src 'self'">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Walter"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="apple-touch-icon" href="icono.png"><link rel="icon" href="icono.png">
+<link rel="stylesheet" href="style.css"></head><body>
+<header id="cab"><button id="atras" aria-label="Volver" hidden>‹</button><h1 id="tit">Esta semana</h1><button id="sync">Sincronizar</button></header>
+<p id="aviso" role="status" hidden></p>
+<main id="app"><p id="abriendo">Abriendo la app…</p></main>
+<section id="lleno" hidden></section>
+<script>
+// Si algo falla al abrir, que se lea en pantalla en vez de quedarse en negro.
+(()=>{const di=t=>{const a=document.getElementById('aviso');a.hidden=false;a.className='mal';a.textContent=t};let ult='';
+addEventListener('error',e=>{ult=e.message||'no se ha cargado un archivo de la app';if(document.getElementById('abriendo'))di('La app ha fallado al abrir: '+ult)},true);
+setTimeout(()=>{if(document.getElementById('abriendo'))di('La app no arranca en este móvil. No se ha borrado nada. Haz una captura de esto. '+ult)},12000)})();
+</script><script src="puente.js"></script><script src="audio.js"></script><script src="drive.js"></script><script src="app.js"></script>
+</body></html>
