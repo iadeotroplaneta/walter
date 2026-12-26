@@ -6,25 +6,29 @@ const deHash=()=>{const m=location.hash.match(/^#con=(.+)$/);if(!m)return'';cons
 const E=(t,p={},...k)=>{const e=document.createElement(t);Object.assign(e,p);e.append(...k);return e};
 const P={offline:false,instalada:navigator.standalone===true||matchMedia('(display-mode: standalone)').matches};
 
+// El icono guarda siempre el enlace con el que se instaló: solo se hace caso a uno que no se haya visto ya.
+const vistoLee=()=>{try{return localStorage.getItem('w:visto')||''}catch(e){return''}},vistoPon=u=>{try{localStorage.setItem('w:visto',u)}catch(e){}};
+
 // ---------- la app entera, guardada en el móvil
 P.guardada=(async()=>{if(!('serviceWorker'in navigator))return false;try{await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;P.offline=true}catch(e){P.offline=!!navigator.serviceWorker.controller}return P.offline})();
 
 // ---------- ventanas propias
 function ventana(...k){const v=E('section',{className:'ventana'},...k);document.body.append(v);return v}
 function conectar(){
-  const h=deHash(),ya=lee();if(h&&!ya)pon(h);
+  const h=deHash(),ya=lee(),visto=vistoLee();if(h&&(!ya||(!P.instalada&&h!==visto)))pon(h);if(h)vistoPon(h);
+  document.body.append(E('footer',{className:'pie-con'},E('button',{textContent:'Cambiar la conexión con Drive',onclick:()=>pide('',true)})));
   if(!P.instalada&&/iPhone|iPad/.test(navigator.userAgent)){
     const v=ventana(E('h2',{textContent:'Instala la app en tu iPhone'}),E('p',{textContent:'1. Toca Compartir en Safari.\n2. Elige «Añadir a pantalla de inicio».\n3. Ábrela siempre desde ese icono.'}),E('p',{className:'gris',textContent:'Lo que grabes aquí, en Safari, no aparece en la app del icono.'}));
     if(lee()){const c=E('button',{textContent:'Copiar la conexión con Drive'});c.onclick=()=>navigator.clipboard.writeText(lee()).then(()=>c.textContent='Copiada. Pégala en la app si te la pide',()=>c.textContent='No se ha podido copiar');v.append(c)}
     v.append(E('button',{textContent:'Usarla aquí sin instalar',onclick(){v.remove();if(!lee())pide()}}));return}
-  if(h&&ya&&h!==ya)pide(h);else if(!lee())pide()}
-function pide(nueva=''){
+  if(h&&ya&&h!==ya&&visto&&h!==visto)pide(h,true);else if(!lee())pide()}
+function pide(nueva='',otra=false){
   const i=E('input',{type:'url',value:nueva,placeholder:'https://script.google.com/…/exec',id:'con'}),m=E('p',{className:'gris'}),b=E('button',{className:'si',textContent:'Conectar'});i.setAttribute('aria-label','Enlace de conexión');
-  const v=ventana(E('h2',{textContent:nueva?'¿Cambiar la conexión con Drive?':'Conecta la app con tu Drive'}),E('p',{textContent:'Pega el enlace de tu programa de Google.'}),i,m,b,E('button',{textContent:'Ahora no',onclick:()=>v.remove()}));
+  const v=ventana(E('h2',{textContent:otra?'Cambiar la conexión con Drive':'Conecta la app con tu Drive'}),E('p',{textContent:'Pega el enlace de tu programa de Google.'+(otra?' Lo que tengas grabado en el móvil no se borra.':'')}),i,m,b,E('button',{textContent:'Ahora no',onclick:()=>v.remove()}));
   b.onclick=async()=>{const t=i.value.trim(),k=t.match(/#con=(.+)$/),u=k?decodeURIComponent(k[1]):t;if(!BUENO.test(u)){m.textContent='Ese enlace no vale. Empieza por https://script.google.com y acaba en /exec.';return}
     b.disabled=true;m.textContent='Probando…';const antes=lee();pon(u);
     try{const r=await mcp.callTool('','search_files',{query:"title = 'IA de otro planeta'"});if(!r.payload.files.length)throw{message:'no encuentro la carpeta IA de otro planeta'};v.remove();document.getElementById('sync').click()}
-    catch(e){pon(antes);b.disabled=false;m.textContent='No ha conectado: '+(e.code==='server_unavailable'?'Google no responde. Mira que en «Quién tiene acceso» ponga «Cualquier usuario».':e.message||e.code)}}}
+    catch(e){pon(antes);b.disabled=false;m.textContent='No ha conectado: '+(e.code==='server_unavailable'?'Google no responde. Mira que en «Quién tiene acceso» ponga «Cualquier usuario».':/No encuentro la carpeta/i.test(e.message)?'ese programa no ve la carpeta «IA de otro planeta». Seguramente está hecho con otra cuenta de Google.':e.message||e.code)}}}
 
 // ---------- Drive
 const b64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.slice(r.result.indexOf(',')+1));r.onerror=()=>no(r.error);r.readAsDataURL(b)});

@@ -43,3 +43,4 @@ input[type=range]{accent-color:var(--verde);width:100%}
 /* ---------- solo en la versión instalable */
 .ventana{position:fixed;inset:0;z-index:9;background:var(--bg);display:grid;gap:16px;align-content:center;padding:max(24px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom));overflow:auto}
 .ventana p{white-space:pre-line}.ventana input{font:inherit;font-size:16px;min-height:48px;width:100%;background:var(--caja);color:var(--ink);border:1px solid var(--linea);border-radius:14px;padding:0 12px}
+.pie-con{padding:24px 16px;text-align:center}.pie-con button{font-weight:400;font-size:15px;color:var(--gris)}

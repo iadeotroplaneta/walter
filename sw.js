@@ -1,5 +1,5 @@
 // Guarda la app en el móvil. «VERSION» la cambia montar.py cada vez que cambia un archivo.
-const V='walter-cf9a7f18e2',A=['./','style.css','puente.js','audio.js','drive.js','app.js','icono.png'];
+const V='walter-fd436e500b',A=['./','style.css','puente.js','audio.js','drive.js','app.js','icono.png'];
 addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(A.map(u=>new Request(u,{cache:'reload'}))))));
 // La versión nueva entra la próxima vez que se abra, nunca a mitad de una grabación.
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(l=>Promise.all(l.filter(k=>k.startsWith('walter-')&&k!==V).map(k=>caches.delete(k)))).then(()=>clients.claim())));
